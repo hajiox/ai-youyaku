@@ -233,6 +233,12 @@ const convertImageFile = async (
 
 export default function SNSPage() {
   const { data: session, status } = useSession();
+  const [accessDenied, setAccessDenied] = useState(false);
+  useEffect(() => {
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("error") === "AccessDenied") {
+      setAccessDenied(true);
+    }
+  }, []);
   const [activeTool, setActiveTool] = useState<ActiveTool>("optimizer");
   const [originalText, setOriginalText] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
@@ -604,6 +610,11 @@ export default function SNSPage() {
       <div className="min-h-screen flex flex-col items-center justify-center gap-4">
         <h1 className="text-2xl font-bold">SNS投稿最適化ツール</h1>
         <p className="text-gray-600">ログインして利用を開始してください</p>
+        {accessDenied && (
+          <p className="text-red-600 text-sm text-center">
+            このアカウントでは利用できません（許可されたアカウントのみアクセスできます）
+          </p>
+        )}
         <button
           onClick={() => signIn("google")}
           className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"

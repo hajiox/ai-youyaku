@@ -12,6 +12,16 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
+    async signIn({ user }) {
+      // ALLOWED_EMAILS が未設定なら全員許可（従来どおり）
+      const allowed = (process.env.ALLOWED_EMAILS ?? "")
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+      if (allowed.length === 0) return true;
+      const email = (user?.email ?? "").toLowerCase();
+      return allowed.includes(email);
+    },
     async session({ session, token }) {
       if (session?.user && token?.sub) {
         session.user.id = token.sub;
@@ -20,8 +30,8 @@ export const authOptions: NextAuthOptions = {
     },
   },
   pages: {
-    signIn: '/',
-    error: '/',
+    signIn: '/sns',
+    error: '/sns',
   },
 }
 
